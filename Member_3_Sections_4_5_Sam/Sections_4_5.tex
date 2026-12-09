@@ -1,0 +1,240 @@
+% Compile twice with pdflatex. All figure data are included as a numerical table.
+% To merge, load docmute, booktabs, pgfplots and pgfplotstable in the main
+% preamble, then \input{Sections_4_5} after Section 3.
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace,booktabs,pgfplots,pgfplotstable}
+\pgfplotsset{compat=1.17}
+\doublespacing
+\setcounter{section}{3}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\newcommand{\CPIdraftpage}{\clearpage}
+
+\begin{document}
+\providecommand{\CPIdraftpage}{}
+\section{Data and event selection}\label{sec:cpi-data}
+
+We ask whether a given inflation surprise still moves markets as much as it did during the 2022--23 tightening cycle. The sample contains 153 U.S. CPI releases from January 16, 2014, through November 10, 2026. We match each 8:30 a.m.\ New York announcement to market data on its release date. Two Good Friday releases lack market observations, leaving 151 priced events. We omit the October and November 2025 reference months because an official one-month change was unavailable.
+
+The headline surprise is the first reported monthly CPI change less the Cleveland Fed's last nowcast dated before publication. We construct the core surprise in the same way. Both are in percentage points (pp). Using the archived first print and forecast preserves the information available at release. The nowcast can still differ from investors' expectations.
+
+For the 2-year Treasury yield, we measure the change from the preceding available FRED DGS2 observation in basis points (bp). For TLT, QQQ and SPY, we use split-adjusted Yahoo Finance prices to compute close-to-close returns, excluding cash distributions. QQQ--SPY is the difference between the two returns. Daily observations capture other news as well as the release. For the ETFs, the opening price lets us separate the overnight adjustment from the subsequent trading session.
+
+\begin{table}[!ht]
+\centering
+\caption{Distribution across CPI release dates}\label{tab:cpi-sample}
+\begin{tabular}{lcrrrrr}
+\toprule
+Series & Unit & $N$ & Mean & SD & Min & Max\\
+\midrule
+Headline surprise & pp & 153 & $0.012$ & $0.150$ & $-0.367$ & $0.714$ \\
+Core surprise & pp & 153 & $0.003$ & $0.152$ & $-0.573$ & $0.764$ \\
+2-year yield change & bp & 151 & $0.49$ & $7.26$ & $-27.00$ & $25.00$ \\
+TLT & pp & 151 & $0.02$ & $1.02$ & $-3.68$ & $3.85$ \\
+QQQ & pp & 151 & $0.18$ & $1.41$ & $-5.48$ & $7.38$ \\
+SPY & pp & 151 & $0.06$ & $1.16$ & $-4.87$ & $5.50$ \\
+QQQ--SPY & pp & 151 & $0.12$ & $0.51$ & $-1.38$ & $1.88$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\CPIdraftpage
+\section{Empirical analysis}\label{sec:cpi-empirical}
+
+A shift in the Fed's policy priorities would suggest a smaller response of short-term yields to inflation news after 2023. To test that prediction, we estimate \(Y_{i,t}=\alpha_i+\beta_i S_t+\varepsilon_{i,t}\) by ordinary least squares, where \(S_t\) is the headline surprise in pp. Across the full sample, a 0.10~pp upside surprise was associated with a 1.82~bp rise in the 2-year yield, a 0.24~pp decline in QQQ and a 0.16~pp decline in SPY. All five slopes have the signs predicted in Section~3.
+
+\begin{table}[!ht]
+\centering
+\caption{Release-day response per 1 pp headline CPI surprise}\label{tab:cpi-slopes}
+\begin{tabular}{lrrrrr}
+\toprule
+Outcome & Pooled & 2014--21 & 2022--23 & 2024--26 & $p$ for change\\
+\midrule
+2-year yield change & $18.23$ & $2.16$ & $48.33$ & $41.66$ & $0.685$ \\
+TLT & $-1.91$ & $-1.69$ & $-2.43$ & $-2.69$ & $0.919$ \\
+QQQ & $-2.41$ & $-0.52$ & $-7.25$ & $-1.32$ & $0.129$ \\
+SPY & $-1.64$ & $-0.17$ & $-5.39$ & $-0.48$ & $0.101$ \\
+QQQ--SPY & $-0.77$ & $-0.35$ & $-1.86$ & $-0.83$ & $0.466$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three periods contain 94, 24 and 33 priced releases. Table~\ref{tab:cpi-slopes} reports yield responses in bp and ETF responses in pp. Its last column tests equality of the 2022--23 and 2024--26 slopes. We allow each period its own intercept and slope and use a two-sided Wald test with MacKinnon--White HC3 standard errors.
+
+The 2-year yield became substantially more responsive as policy tightened. For a 0.10~pp surprise, the estimated response rose by 4.62~bp from the early sample to 2022--23 (Holm-adjusted \(p<0.001\) across the five outcomes). It then fell by an estimated 0.67~bp, with a 95\% interval from \(-3.92\) to \(+2.58\)~bp. QQQ showed the largest attenuation among the ETF outcomes, while the TLT slope became slightly more negative. The smaller equity estimates are consistent with weaker transmission to stocks. None of the five post-2023 changes is statistically significant at 5\%, leaving the proposed weakening of the policy channel unresolved.
+
+\CPIdraftpage
+\subsection*{Rolling sensitivity and the timing of the response}
+
+\begin{figure}[!ht]
+\centering
+\begingroup
+% Monthly OLS slopes from the executed notebook. The horizontal coordinate
+% is elapsed calendar months since January 2016, including the release day.
+\pgfplotstableread{
+month yield tlt qqq spy spread
+-0.54839 -0.417600 -0.095276 -0.252071 0.044362 -0.296433
+0.61290 1.379356 -0.655484 0.113640 0.772196 -0.658556
+1.62069 2.714849 -0.577700 0.070678 0.606093 -0.535415
+2.48387 -3.601923 -0.481415 0.131548 0.639970 -0.508422
+3.43333 -5.446595 -0.619770 0.330534 0.432459 -0.101926
+4.51613 -4.069419 -0.789739 0.095662 0.347570 -0.251908
+5.50000 -8.384468 0.057355 0.617085 0.288119 0.328965
+6.45161 -8.633278 0.195085 0.683977 0.327518 0.356459
+7.48387 -7.355286 0.115388 0.357755 0.071839 0.285916
+8.50000 -2.343940 0.658906 -0.243482 -0.811894 0.568413
+9.54839 -2.091834 0.734189 -0.172929 -0.761713 0.588785
+10.53333 -0.356904 -0.019744 0.000760 -0.574563 0.575323
+11.45161 2.932773 -0.753963 1.556578 1.331537 0.225040
+12.54839 3.793076 -0.972044 1.546661 1.354181 0.192479
+13.50000 3.939332 -1.291871 1.473033 1.436877 0.036156
+14.45161 1.695939 -0.884713 1.489244 1.539050 -0.049806
+15.43333 2.168363 -0.135562 0.277754 0.751706 -0.473952
+16.35484 2.373961 -0.183935 0.306777 0.794581 -0.487805
+17.43333 2.887619 -1.332026 1.735264 1.849780 -0.114516
+18.41935 3.460561 -1.298492 1.612309 1.726229 -0.113919
+19.32258 0.842912 -0.884913 1.092208 1.319953 -0.227745
+20.43333 1.521118 -0.844176 0.799479 1.405436 -0.605958
+21.38710 1.775749 -1.140817 0.758798 1.418126 -0.659328
+22.46667 1.824454 -1.170044 0.780667 1.438635 -0.657968
+23.38710 1.561495 -1.008607 0.695029 1.247604 -0.552574
+24.35484 -0.304415 -0.518733 0.520393 0.509472 0.010921
+25.46429 4.144469 -1.414032 1.699564 1.400860 0.298704
+26.38710 9.465514 -1.435220 0.998196 1.018610 -0.020414
+27.33333 12.281300 -2.356133 1.409026 1.414805 -0.005779
+28.29032 11.021386 -2.546210 0.866031 0.845846 0.020185
+29.36667 11.791285 -2.525297 0.933809 0.966070 -0.032261
+30.35484 12.246776 -2.933831 0.003422 0.451935 -0.448513
+31.29032 11.959468 -2.890795 -0.142032 0.333527 -0.475559
+32.40000 9.243571 -3.077184 -0.231172 0.699226 -0.930399
+33.32258 10.192031 -3.363353 0.435540 1.682468 -1.246928
+34.43333 9.585447 -3.014766 0.399746 1.658750 -1.259003
+35.35484 9.308794 -2.598462 0.116894 1.402414 -1.285519
+36.32258 9.032818 -2.536632 0.021982 1.385280 -1.363297
+37.42857 7.249295 -1.970369 -0.936581 1.172347 -2.108928
+38.35484 11.416210 -2.549407 -1.209854 0.744476 -1.954330
+39.30000 8.970589 -2.523046 -0.957598 0.887057 -1.844654
+40.29032 7.402093 -1.688394 -0.748582 0.329057 -1.077639
+41.36667 7.702064 -1.163080 -0.796570 0.319891 -1.116462
+42.32258 8.765513 -1.880295 -0.758924 0.468182 -1.227106
+43.38710 12.157209 -2.129501 0.419101 1.218971 -0.799869
+44.36667 12.267085 -2.621851 1.137318 1.484849 -0.347531
+45.29032 7.298435 -0.981832 0.768471 1.012516 -0.244045
+46.40000 5.178205 -0.743409 0.691987 0.977189 -0.285202
+47.32258 3.876944 -0.516680 0.797726 1.029341 -0.231615
+48.41935 3.742471 -0.716440 0.856390 0.973797 -0.117407
+49.41379 -6.972937 0.985195 -1.579236 -0.704519 -0.874717
+50.32258 -6.472081 -1.362584 -2.619653 -2.689286 0.069633
+51.30000 -6.718125 -1.163151 -3.082981 -3.053487 -0.029494
+52.35484 -5.223686 -1.896181 1.551956 1.255604 0.296351
+53.30000 -1.940633 -3.199968 -0.132054 1.360275 -1.492329
+54.41935 -1.838122 -3.157544 0.532470 2.052663 -1.520193
+55.35484 0.004580 -3.229574 3.767215 3.352661 0.414554
+56.33333 0.144318 -2.643810 3.167230 3.296689 -0.129459
+57.38710 -0.414512 -2.149181 2.865626 2.665926 0.199700
+58.36667 0.498949 -2.833081 2.927098 2.922062 0.005035
+59.29032 0.030518 -2.835239 3.209792 3.097179 0.112613
+60.38710 0.145182 -2.890475 3.293329 3.100767 0.192562
+61.32143 0.533597 -3.043529 3.332847 3.134155 0.198691
+62.29032 0.454518 -3.020289 3.248203 3.211939 0.036264
+63.40000 0.331075 -2.592991 3.486470 3.131183 0.355287
+64.35484 0.334445 -2.180095 -0.838922 -0.321972 -0.516950
+65.30000 -0.984263 -1.726116 -0.389795 -0.029914 -0.359882
+66.38710 0.561439 -1.785429 -0.321098 -0.083997 -0.237101
+67.32258 0.641812 -1.794214 -0.297992 -0.054403 -0.243589
+68.43333 0.789979 -1.966585 -0.228346 0.028042 -0.256388
+69.38710 1.873340 -2.369331 -0.119545 0.171552 -0.291096
+70.30000 4.464269 -2.726799 -0.457649 0.035979 -0.493628
+71.29032 3.989163 -2.721364 -0.296624 0.190100 -0.486725
+72.35484 4.090165 -2.730830 -0.339731 0.214119 -0.553850
+73.32143 5.233518 -2.837755 -0.437074 0.192707 -0.629781
+74.29032 5.048116 -3.074091 -0.720305 -0.151531 -0.568774
+75.36667 5.472149 -3.059384 -0.706843 -0.144484 -0.562358
+76.32258 5.394094 -3.276349 -1.109374 -0.599672 -0.509703
+77.30000 8.421134 -3.207741 -1.336721 -1.270867 -0.065854
+78.38710 9.086228 -3.002213 -1.146982 -1.059066 -0.087915
+79.29032 10.908859 -2.130795 -2.579969 -2.073678 -0.506291
+80.40000 9.674577 -2.126122 -2.101326 -1.723017 -0.378308
+81.38710 8.704155 -2.039232 -2.216659 -1.891691 -0.324969
+82.30000 18.048576 -2.865357 -4.905814 -3.996830 -0.908985
+83.38710 21.288375 -2.647897 -4.505569 -3.645534 -0.860035
+84.35484 21.887816 -2.791145 -4.312611 -3.488484 -0.824127
+85.46429 20.284563 -2.619557 -4.346937 -3.406301 -0.940636
+86.41935 17.599497 -2.297499 -4.534308 -3.514064 -1.020244
+87.36667 18.724911 -2.197381 -4.241313 -3.314058 -0.927256
+88.29032 26.937048 -2.387289 -4.293756 -3.247990 -1.045766
+89.40000 29.641577 -2.634898 -4.986519 -3.694758 -1.291761
+90.35484 39.492327 -2.983208 -6.228706 -4.418276 -1.810430
+91.29032 38.987018 -2.614275 -6.086263 -4.342764 -1.743498
+92.40000 38.727580 -2.476407 -6.037603 -4.309313 -1.728290
+93.35484 39.008726 -2.636779 -6.109742 -4.360654 -1.749088
+94.43333 44.068825 -2.416727 -6.663846 -4.889000 -1.774846
+95.35484 48.332809 -2.427175 -7.248838 -5.390443 -1.858395
+96.32258 48.751677 -2.374421 -7.491731 -5.582519 -1.909211
+97.41379 46.845284 -2.405328 -7.305238 -5.471630 -1.833608
+98.35484 47.544422 -2.227662 -7.185367 -5.452991 -1.732376
+99.30000 53.594734 -2.551040 -7.294760 -5.580130 -1.714630
+100.45161 54.193221 -2.835006 -7.041495 -5.471564 -1.569931
+101.36667 54.097278 -3.148554 -6.196175 -4.778161 -1.418014
+102.32258 66.918718 -5.462089 -7.243384 -5.452125 -1.791260
+103.41935 68.949121 -5.930046 -6.912253 -5.144083 -1.768170
+104.33333 65.707833 -6.167773 -4.719210 -3.556714 -1.162497
+105.29032 56.705112 -5.889516 -5.745997 -4.739214 -1.006783
+106.40000 46.015986 -4.405506 -2.134185 -2.008163 -0.126021
+107.32258 41.713159 -4.724896 -1.623007 -1.871125 0.248118
+108.45161 37.299194 -3.294787 -1.213468 -1.523046 0.309578
+109.39286 37.260211 -3.523682 -1.329791 -1.839632 0.509842
+110.35484 43.152932 -4.014185 -0.883142 -1.529118 0.645976
+111.30000 43.742532 -3.497698 -0.309473 -0.681642 0.372169
+112.38710 42.464709 -3.134028 0.098530 -0.547031 0.645561
+113.33333 45.800587 -3.326178 0.184791 -0.440568 0.625359
+114.45161 42.007059 -2.806810 0.861349 -0.076413 0.937762
+115.35484 50.895104 -4.410713 1.062961 0.071167 0.991794
+116.33333 56.085315 -4.358880 1.340057 0.400309 0.939748
+117.74194 53.899589 -4.303701 1.029647 0.130380 0.899268
+120.38710 45.879828 -3.575909 1.328330 0.522853 0.805477
+121.42857 33.311797 -2.471065 3.151496 1.909598 1.241898
+122.32258 36.845461 -2.867859 3.298030 2.055523 1.242507
+123.30000 31.354693 -2.340053 3.584417 2.317547 1.266870
+124.35484 30.966345 -1.592992 3.537903 2.868488 0.669415
+125.30000 29.881763 -1.068091 4.267549 3.400589 0.866960
+126.41935 21.167315 -0.362276 -0.210777 1.099245 -1.310022
+127.35484 21.811721 -0.164067 -0.276768 1.170115 -1.446883
+128.33333 22.745543 -0.105004 -0.039131 1.332955 -1.372086
+129.41935 23.771299 0.090439 -0.344030 1.201075 -1.545105
+130.30000 30.099314 -0.417873 -0.715106 0.967771 -1.682878
+}\cpiData
+\newcommand{\cpiPanel}[5]{%
+\begin{tikzpicture}
+\begin{axis}[
+ width=#1,height=#2,scale only axis,
+ xmin=-2,xmax=132,xtick={0,48,96,120},xticklabels={2016,2020,2024,2026},
+ extra x ticks={72,96},extra x tick labels={,,},
+ extra x tick style={grid=major,major grid style={densely dotted,black!45},major tick length=0pt},
+ axis lines*=left,tick align=outside,ticklabel style={font=\scriptsize},
+ title={#4},title style={at={(axis description cs:0,1.02)},anchor=south west,font=\small\bfseries},
+ ymajorgrids,grid style={black!10},enlarge y limits=0.12,#5]
+ \addplot[black!37,thin] coordinates {(-2,0) (132,0)};
+ \addplot[teal!60!black,line width=0.9pt,no marks] table[x=month,y=#3]{\cpiData};
+\end{axis}
+\end{tikzpicture}%
+}
+\cpiPanel{.86\linewidth}{0.70in}{yield}{2-year yield (bp)}{xticklabels=\empty}\par
+\smallskip
+\cpiPanel{.375\linewidth}{0.67in}{tlt}{TLT (pp)}{xticklabels=\empty}\hspace{.035\linewidth}%
+\cpiPanel{.375\linewidth}{0.67in}{qqq}{QQQ (pp)}{xticklabels=\empty}\par
+\smallskip
+\cpiPanel{.375\linewidth}{0.67in}{spy}{SPY (pp)}{}\hspace{.035\linewidth}%
+\cpiPanel{.375\linewidth}{0.67in}{spread}{QQQ--SPY (pp)}{}
+\endgroup
+\caption{Response per 1 pp headline CPI surprise over trailing 24-month windows. Dotted lines mark the start of 2022 and 2024.}\label{fig:cpi-rolling}
+\end{figure}
+
+Each rolling estimate uses 22--24 priced releases. QQQ and SPY reached their most negative slopes in January 2024, when the window still included nearly all of 2022--23. The yield slope peaked in August 2024. Adjacent estimates share most observations, so the timing of a peak cannot date a structural break. Using core CPI or excluding FOMC statement weeks also gives smaller post-2023 equity responses with wide intervals. Using the previous month's headline print as the forecast produces much smaller pooled slopes.
+
+For a strategy entering at the open, the timing of the response matters. A 0.10~pp upside surprise was associated with a \(-0.28\)~pp QQQ return from the prior close to the open and a \(+0.04\)~pp return from open to close. We also tested whether TLT or QQQ--SPY tended to reverse when its opening move exceeded the forecast from the preceding 24 complete months. In 2024--26, neither instrument showed a reliable reversal. A fade trade that conditions on the observed opening move would require a subsequent executable quote.
+
+\end{document}
