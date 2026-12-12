@@ -1,0 +1,431 @@
+% Compile twice with pdfLaTeX. Keep figures/ beside this file.
+% Report based on project_report.ipynb, revision 829321e. Source data cutoff 4 December 2026.
+% Sections begin on the pages marked below. Change \paperbreak to \par for continuous flow.
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{setspace,booktabs,graphicx,caption,titlesec}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Does CPI Still Move Markets?},
+  pdfauthor={Irene Xu, Lan Weng, Nora Zhao, Xiyue Yan, Yichen Hu},
+  pdfsubject={Macroeconomics for Computational Finance, 46-975}}
+\graphicspath{{figures/}}
+\doublespacing
+\setdisplayskipstretch{1.0}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\footskip}{30pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\widowpenalty=9000
+\clubpenalty=9000
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.48em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\captionsetup{font={normalsize,stretch=1},labelfont=bf,labelsep=period,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top}
+\newcommand{\paperbreak}{\clearpage}
+\newcommand{\pair}{QQQ--SPY}
+\newcommand{\fig}[4]{%
+  \begin{figure}[!ht]\centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption{#3}\label{#4}
+  \end{figure}}
+\newcommand{\tnote}[1]{\par\vspace{4pt}\begin{minipage}{\linewidth}\raggedright\emph{Note.} #1\end{minipage}}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\refitem}[1]{\par\noindent\hangindent=1.45em\hangafter=1 #1\par}
+\begin{document}
+
+% 1. Investment decision
+\begin{center}
+\begin{singlespace}
+{\LARGE\bfseries Does CPI Still Move Markets?\par}
+\vspace{6pt}
+{\large Treasury yields, equity returns and trading after the open\par}
+\vspace{13pt}
+Irene Xu,\quad Lan Weng,\quad Nora Zhao,\quad Xiyue Yan,\quad Yichen Hu\par
+\vspace{5pt}
+46-975 \quad Macroeconomics for Computational Finance \quad December 11, 2026
+\end{singlespace}
+\end{center}
+\section{Executive summary}
+
+We would allocate no capital to either CPI strategy at the open. During the 2022--23 tightening cycle, following the direction implied by an inflation surprise appeared to earn 33 basis points per trade. That calculation credited the strategy with gains since the previous close, before the release. Entering at the regular market open left just 1 basis point. Over the next 33 releases, the rule traded eight times and lost an average of 15 basis points.
+
+We studied 153 monthly U.S. Consumer Price Index announcements from January 2014 through November 2026. We measured the surprise against the Cleveland Fed's last nowcast before each release and matched 151 announcements to Treasury yields and exchange-traded fund prices. For a CPI print 0.10 percentage points above forecast, the estimated two-year yield response rose from 0.22 basis points in 2014--21 to 4.83 in 2022--23 and held at 4.17 in 2024--26. The estimated decline in the Nasdaq-100 fund QQQ narrowed from 0.72 to 0.13 percentage points between the last two periods. None of the five markets showed a statistically significant change in sensitivity after 2023 at the 5\% level.
+
+Both rules split capital equally between long-term Treasuries (TLT) and a trade in QQQ relative to the S\&P 500 fund SPY. The second rule bets that unusually large opening moves will reverse. Its nine test trades lost an average of 18 basis points, assuming a hypothetical fill at the very price needed to calculate the signal. Both rules lost money before costs in 2024--26.
+
+For investors managing interest rate risk, CPI still matters. To justify an opening trade, we would need evidence of a predictable move after an order can reach the market. Daily prices leave the hour between the announcement and the auction unobserved.
+
+\paperbreak
+% 2. Motivation and background
+\section{Motivation and background}
+
+On November 10 and December 13, 2022, monthly CPI fell short of the Cleveland Fed's forecast by 0.360 and 0.367 percentage points, respectively. Two-year Treasury yields fell 27 and 17 basis points. QQQ opened sharply higher both times.
+
+\fig{0.97}{two_releases}{QQQ on two CPI release days in 2022. Each series starts at 100 at the previous close. Lines connect the three observed prices.}{fig:two}
+
+On November 10, QQQ gained another 2.44\% after the open. On December 13, it lost 2.70\% during the same hours. An investor who correctly predicted both close-to-close gains and bought equal amounts at the two opens would have lost money overall.
+
+\subsection{What the announcement changes}
+
+The surprise matters because investors can act on the expected component of inflation before publication. Andersen et al.\ (2003) document rapid adjustment to macroeconomic surprises in foreign exchange. For U.S. bonds and stocks, G\"urkaynak, Sack and Swanson (2005) distinguish news about the future policy path from changes in the current policy rate. A CPI release can change that path between Federal Reserve meetings.
+
+Our investment question has two parts. How much does the expected path of rates appear to move with inflation news? If the response changes, do investors make a predictable error when they set opening prices? Only the second question can support a reversal trade.
+
+\paperbreak
+\subsection{The tightening cycle as a benchmark}
+
+U.S. consumer prices rose 9.1\% over the year to June 2022. During 2022 the Federal Open Market Committee (FOMC) raised its target range by 425 basis points (BLS, 2022, and Ihrig and Waller, 2024). In September 2024 the Committee judged the risks to employment and inflation to be roughly balanced and cut the target range by 50 basis points (FOMC, 2024). We use 2022--23 as a benchmark for a period in which inflation placed a particularly strong constraint on policy.
+
+\fig{0.99}{surprises}{Monthly headline CPI surprises in percentage points. Shading marks the 2022--23 calibration period. The sample ends in November 2026.}{fig:surprises}
+
+\begin{table}[!ht]
+\caption{Mean absolute movements on CPI release dates}\label{tab:absolute}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Period & $N$ & Surprise & 2-year & TLT & QQQ & SPY & \pair\\
+\midrule
+2014--21 & 94 & 0.095 & 2.51 & 0.67 & 0.74 & 0.63 & 0.35\\
+2022--23 & 24 & 0.169 & 11.67 & 1.16 & 1.73 & 1.28 & 0.52\\
+2024--26 & 33 & 0.080 & 6.36 & 0.79 & 1.05 & 0.76 & 0.41\\
+\bottomrule
+\end{tabular*}
+\tnote{The two-year yield change is in basis points (bp). The surprise and close-to-close returns are in percentage points (pp). All columns use the same 151 priced dates.}
+\end{table}
+
+The average absolute two-year yield move fell 45\% after 2023, while the average absolute CPI surprise fell 53\%. Even if traders responded just as strongly to each unit of news, smaller surprises could produce quieter release days. To separate the size of the news from the size of the response, we compare regression slopes for a common 0.10 pp surprise.
+
+\paperbreak
+% 3. Economic mechanism
+\section{How inflation news reaches asset prices}
+
+\subsection{Policy expectations and the two-year yield}
+
+An upside CPI surprise can raise expected short rates if investors see it as evidence of persistent inflation. Taylor's (1993) policy rule relates the policy rate to inflation and the output gap through
+\[
+ i_t=r^*+\pi_t+\phi_\pi(\pi_t-\pi^*)+\phi_y\widetilde y_t .
+\]
+Here $i_t$ is the policy rate, $r^*$ the neutral real rate, $\pi_t$ inflation, $\pi^*$ its target and $\widetilde y_t$ the output gap. The Fed targets inflation in the personal consumption expenditures price index. CPI matters insofar as it changes the outlook for prices and activity.
+
+Under the expectations hypothesis augmented by a term premium $TP_t^{(2)}$, the two-year yield depends on expected short rates over the next eight quarters,
+\[
+ y_t^{(2)}\simeq \tfrac18\sum_{k=0}^{7} E_t[i_{t+k}]+TP_t^{(2)} .
+\]
+A delayed rate cut and a higher term premium can both raise the yield. That ambiguity limits what we can infer about the Fed's reaction function.
+
+\subsection{Long bonds and growth stocks}
+
+For TLT, the modified-duration approximation gives $\Delta P/P\simeq-D_{\rm mod}\Delta y_L$, where $y_L$ is a long-term yield. TLT holds Treasuries with over 20 years remaining. A change in the yield curve's slope can leave TLT little changed even when the two-year yield moves sharply.
+
+In a discounted cash flow model, higher required returns weigh more heavily on distant earnings. If QQQ relies more on future growth than SPY, an upside surprise should hurt QQQ more. Stronger demand could also lift earnings forecasts. Bernanke and Kuttner (2005) show that changes in expected excess returns matter for equity responses to policy news. If only the equity response weakens, those other channels deserve more weight in the explanation.
+
+\paperbreak
+% 4. Event panel and data definitions
+\section{Data and event selection}
+
+We use monthly Bureau of Labor Statistics (BLS) releases from January 16, 2014 through November 10, 2026, the last release before our December 4 data cutoff. We date each event at 8:30 a.m.\ New York time. The October and November 2025 reference months lack a published one-month change following the funding lapse. The releases on April 14, 2017 and April 10, 2020 fell on Good Friday. We retain their surprises and omit them from market regressions.
+
+For release $t$, the headline surprise in pp is
+\[
+ S_t=\pi^{\rm first}_{t,\mathrm{CPI}}-\widehat\pi^{\,\rm nowcast}_{t\mid t^-}.
+\]
+We use the first seasonally adjusted monthly change at BLS precision and the last Cleveland Fed nowcast dated before the announcement. We construct core surprises the same way, excluding food and energy. The archived forecasts preserve the information available at the time. They can differ from the consensus among traders.
+
+\begin{table}[!ht]
+\caption{Distribution of the release-day observations}\label{tab:sample}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Series & Unit & $N$ & Mean & Std.\ dev. & Min. & Max.\\
+\midrule
+Headline surprise & pp & 153 & $0.012$ & $0.150$ & $-0.367$ & $0.714$\\
+Core surprise & pp & 153 & $0.003$ & $0.152$ & $-0.573$ & $0.764$\\
+Two-year yield change & bp & 151 & $0.49$ & $7.26$ & $-27.00$ & $25.00$\\
+TLT & pp & 151 & $0.02$ & $1.02$ & $-3.68$ & $3.85$\\
+QQQ & pp & 151 & $0.18$ & $1.41$ & $-5.48$ & $7.38$\\
+SPY & pp & 151 & $0.06$ & $1.16$ & $-4.87$ & $5.50$\\
+\pair & pp & 151 & $0.12$ & $0.51$ & $-1.38$ & $1.88$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We difference the FRED two-year constant maturity yield (DGS2) against its previous observation. For each ETF we use split-adjusted Yahoo Finance prices, excluding cash distributions. With prior close $C_{t-1}$, open $O_t$ and close $C_t$, the gap is $100(O_t/C_{t-1}-1)$ and the session return is $100(C_t/O_t-1)$. The daily return is $100(C_t/C_{t-1}-1)$. In each window we subtract SPY's return from QQQ's to measure their spread.
+
+\paperbreak
+% 5. Event study
+\section{How much did sensitivity change?}
+
+We estimate an ordinary least squares (OLS) event study for each outcome $i$. Within period $g$, we allow both the intercept and slope to vary,
+\[
+ Y_{i,t}=\alpha_{i,g}+\beta_{i,g} S_t+\varepsilon_{i,t}.
+\]
+The outcome is the daily two-year yield change or a close-to-close return. Table~\ref{tab:slopes} reports $0.10\widehat\beta$, the estimated change in each outcome for a CPI print 0.10 pp above forecast. Other news arrives during the day, so we interpret these slopes as associations.
+
+\begin{table}[!ht]
+\caption{Estimated response to a 0.10 pp upside CPI surprise}\label{tab:slopes}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Outcome & Pooled & 2014--21 & 2022--23 & 2024--26 & Change & $p$\\
+\midrule
+Two-year (bp) & $1.82$ & $0.22$ & $4.83$ & $4.17$ & $-0.67$ & $0.685$\\
+TLT (pp) & $-0.19$ & $-0.17$ & $-0.24$ & $-0.27$ & $-0.03$ & $0.919$\\
+QQQ (pp) & $-0.24$ & $-0.05$ & $-0.72$ & $-0.13$ & $0.59$ & $0.129$\\
+SPY (pp) & $-0.16$ & $-0.02$ & $-0.54$ & $-0.05$ & $0.49$ & $0.101$\\
+\pair{} (pp) & $-0.08$ & $-0.04$ & $-0.19$ & $-0.08$ & $0.10$ & $0.466$\\
+\midrule
+Observations & 151 & 94 & 24 & 33 &&\\
+\bottomrule
+\end{tabular*}
+\tnote{The pooled model fits one intercept and slope. Change is 2024--26 less 2022--23, computed before rounding. Two-sided Wald tests use MacKinnon--White HC3 standard errors. The last column reports unadjusted $p$-values.}
+\end{table}
+
+The clearest shift came at the start of tightening. The two-year response rose by 4.62 bp between 2014--21 and 2022--23. The Holm correction for five outcomes leaves an adjusted $p$-value of 0.0002. The subsequent decline of 0.67 bp has a 95\% confidence interval of $[-3.92,\,2.58]$ bp. Long bonds show little attenuation either. TLT's estimated price response became slightly more negative.
+
+The QQQ estimate moved much closer to zero, yet the 95\% interval for the change runs from $-0.18$ to $1.36$ pp. With just 24 and 33 observations in the two periods, the data admit both an economically large reduction in equity sensitivity and little change. The evidence for a common weakening of the policy channel is thin.
+
+\paperbreak
+\subsection{Rolling estimates and alternative forecasts}
+
+To track changes within periods, we refit each regression over trailing 24-month windows. Each point in Figure~\ref{fig:rolling} uses 22 to 24 priced events, including the current month when available.
+
+\fig{0.91}{sensitivity}{Rolling response to a 0.10 pp upside surprise. Shading marks 2022--23.}{fig:rolling}
+
+QQQ and SPY slopes bottomed in January 2024, when the window still covered most of 2022--23. The yield response peaked at 6.89 bp in August 2024. These overlapping windows cannot date a structural break precisely.
+
+\begin{table}[!ht]
+\caption{Pooled responses under alternative definitions of news}\label{tab:robust}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Specification & $N$ & 2-year & TLT & QQQ & SPY & \pair\\
+\midrule
+Headline CPI & 151 & $1.82$ & $-0.19$ & $-0.24$ & $-0.16$ & $-0.08$\\
+Core CPI & 151 & $1.69$ & $-0.18$ & $-0.12$ & $-0.07$ & $-0.05$\\
+Exclude FOMC weeks & 129 & $1.96$ & $-0.21$ & $-0.24$ & $-0.16$ & $-0.07$\\
+Prior print as forecast & 149 & $0.41$ & $-0.01$ & $-0.01$ & $-0.03$ & $0.01$\\
+\bottomrule
+\end{tabular*}
+\tnote{Units follow Table~\ref{tab:slopes}. The last row requires consecutive reference months.}
+\end{table}
+
+Excluding FOMC weeks changes little. Switching to core CPI roughly halves QQQ's response. Using the previous headline print as the forecast nearly eliminates the QQQ response and cuts the two-year estimate to 0.41 bp.
+
+\paperbreak
+\subsection{Does an unexpectedly large opening move reverse?}\label{sec:gap}
+
+Across the full sample, a 0.10 pp upside surprise corresponded to a $-0.28$ pp QQQ return from the prior close to the open and a $+0.04$ pp return during the session. The first window contains the CPI release and other overnight news. Only the second window is available to an investor entering at 9:30 a.m.
+
+For TLT and \pair{}, we test whether a large opening move relative to our forecast predicts a reversal. We fit the opening gap $G_{i,t}$ on the headline surprise using only the 24 complete calendar months before the release month. We then regress session returns on the opening forecast error $X_{i,t}$ over the 33 test releases,
+\[
+ X_{i,t}=G_{i,t}-(\widehat a^G_{i,t}+\widehat b^G_{i,t} S_t), \qquad
+ R^{\rm session}_{i,t}=c_i+\lambda_i X_{i,t}+u_{i,t}.
+\]
+If the market routinely overshoots, we expect $\lambda_i<0$. For example, a gap above forecast should be followed by a price decline relative to the typical session.
+
+\fig{0.96}{reversal}{Session returns (vertical axis, pp) against opening forecast errors, January 2024 through November 2026. The solid lines are OLS fits.}{fig:reversal}
+
+We estimate $\widehat\lambda=0.047$ for TLT (95\% interval $[-0.428,0.522]$, $p=0.842$) and $0.529$ for \pair{} ($[-0.188,1.246]$, $p=0.142$). Both estimates lean toward continuation, but each interval includes zero. An unusually large move can reflect information missing from the forecast. We find no reliable tendency for these errors to unwind by the close.
+
+\paperbreak
+% 6. Rules fixed before test
+\section{Trading strategy design}
+
+We allocate half of our capital to TLT and half to the dollar-neutral \pair{} trade. Each dollar assigned to the pair supports a dollar long QQQ and a dollar short SPY, or the reverse. Portfolio gross exposure reaches 150\% when both positions are active. Equal dollar amounts leave some equity beta and sector risk. TLT adds exposure to long yields and term premiums. Both rules exit at the same day's close. Inactive capital stays in cash.
+
+\subsection{Follow the estimated response}
+
+At 8:30 a.m., we observe $S_t$. Let $\widehat b^{\,D}_{i,t}$ denote the slope from regressing daily returns on surprises over the preceding 24 complete months. The signed position in each instrument is
+\[
+ w^F_{i,t}=\mathbf{1}\{|S_t|\geq 0.10\}\,
+             \operatorname{sign}(\widehat b^{\,D}_{i,t} S_t).
+\]
+If both slopes are negative, a large upside surprise calls for short TLT, short QQQ and long SPY. A change in the sign of a slope reverses that position. The investor can submit opening orders after the release. The rule needs some part of the daily response to persist after entry.
+
+\subsection{Fade the opening forecast error}
+
+For the second rule, we scale each opening error by the residual standard deviation $\widehat\sigma^G_{i,t}$ of its prior gap regression. We take the opposite side of large errors,
+\[
+ z_{i,t}=\frac{X_{i,t}}{\widehat\sigma^G_{i,t}}, \qquad
+ w^R_{i,t}=-\mathbf{1}\{|z_{i,t}|\geq 1.5\}\,\operatorname{sign}(z_{i,t}).
+\]
+Each instrument qualifies separately. If only one qualifies, its weight stays at 50\%. An investor must see the opening print before placing this order. We have no subsequent quote before the close, so we use the official open as a hypothetical entry benchmark. A later fill could improve or worsen the result. The reversal test in Section~\ref{sec:gap} evaluates the economic premise without assuming a fill.
+
+\paperbreak
+% 7. Simulation and performance
+\section{Simulation and performance}
+
+\subsection{Calibration and trading costs}
+
+The first two years provide the history for the January 2016 signal. We show the next 70 priced releases as historical context. We select each rule's threshold by maximizing its net portfolio Sharpe ratio over the 24 releases in 2022--23. We hold the thresholds fixed from January 11, 2024 through November 10, 2026. The regressions continue to roll forward one month at a time. For example, the first test signal uses only the observations from January 2022 through December 2023.
+
+We charge 2 bp per ETF round trip. One TLT position costs 2 bp and the two equity legs cost 4 bp per dollar allocated to the pair. When both trade, that is 3 bp of total capital. Our cost assumption covers spreads and slippage. We do not separately model financing, borrow fees or price impact.
+
+\begin{table}[!ht]
+\caption{Portfolio Sharpe ratios for every threshold considered}\label{tab:grid}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Rule & Entry threshold & 2022--23 & 2024--26\\
+\midrule
+Follow & All surprises & $-0.13$ & $0.29$\\
+       & $|S_t|\geq 0.05$ pp & $-0.07$ & $-0.72$\\
+       & $|S_t|\geq 0.10$ pp & $\mathbf{0.04}$ & $\mathbf{-0.68}$\\
+       & $|S_t|\geq 0.15$ pp & $0.01$ & $-0.55$\\
+\midrule
+Fade   & $|z_{i,t}|\geq 0.5$ & $0.76$ & $-0.64$\\
+       & $|z_{i,t}|\geq 1.0$ & $0.89$ & $-0.43$\\
+       & $|z_{i,t}|\geq 1.5$ & $\mathbf{0.96}$ & $\mathbf{-1.09}$\\
+\bottomrule
+\end{tabular*}
+\tnote{Bold entries identify the thresholds selected using the calibration period alone. Fade results use the opening print as a hypothetical entry.}
+\end{table}
+
+All three fade thresholds earned positive Sharpe ratios in calibration and negative ones in the test period. The best in-sample choice did the worst afterward. The follow rule that traded every release earned 0.29 out of sample. Switching to it after seeing these results would use the test data to choose a new strategy.
+
+\paperbreak
+\subsection{Portfolio returns after the open}
+
+We count one trade per active date, even if both instruments trade. We calculate mean profit and hit rate on active dates. For the annualized Sharpe ratio we use $\sqrt{12}\,\bar r/s_r$, where $r$ is the net portfolio return on every priced release, including zeros when the rule stays out. We assume zero interest on idle cash. Drawdowns use the running peak of compounded wealth, starting at one in each period.
+
+\begin{table}[!ht]
+\caption{Net results by rule and period}\label{tab:perf}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Rule & Period & Trades & Mean (bp) & Hit rate & Sharpe & Max DD & Total\\
+\midrule
+Follow & 2016--21 & 23 & $5.7$ & 52\% & $0.25$ & $-1.66\%$ & $1.31\%$\\
+       & 2022--23 & 16 & $1.1$ & 56\% & $0.04$ & $-1.83\%$ & $0.13\%$\\
+       & 2024--26 & 8 & $-15.4$ & 50\% & $-0.68$ & $-1.50\%$ & $-1.23\%$\\
+\midrule
+Fade   & 2016--21 & 21 & $16.8$ & 52\% & $0.49$ & $-0.74\%$ & $3.54\%$\\
+       & 2022--23 & 10 & $27.4$ & 70\% & $0.96$ & $-0.80\%$ & $2.76\%$\\
+       & 2024--26 & 9 & $-17.8$ & 22\% & $-1.09$ & $-1.59\%$ & $-1.59\%$\\
+\bottomrule
+\end{tabular*}
+\tnote{Max DD is maximum drawdown. Total is the compounded return over the period. The 2016--21 rows apply thresholds chosen later and are retrospective.}
+\end{table}
+
+\fig{0.96}{net_returns}{Cumulative net return in percent, starting from zero in each period. The fade series assumes entry at the opening price used to generate its signal.}{fig:net}
+
+The follow rule won on four of eight test dates, but its two largest losses outweighed all four gains. The fade rule won twice in nine trades. Splitting capital equally between the rules produced a cumulative loss of 1.41\% and a Sharpe ratio of $-0.99$.
+
+\paperbreak
+\subsection{Where the returns came from}
+
+\paragraph{The cost of missing the opening move.}
+We took the exact positions selected by the follow rule and changed only the starting price used to measure returns. Using the previous close gives the investor advance knowledge of the release. It measures the size of the timing error in a daily backtest.
+
+\begin{table}[!ht]
+\caption{Mean net return per follow trade by entry price, in bp}\label{tab:entry}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{2022--23, 16 trades} & \multicolumn{2}{c}{2024--26, 8 trades}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Position & Prior close & Open & Prior close & Open\\
+\midrule
+TLT & $33.7$ & $-4.7$ & $24.6$ & $-14.4$\\
+\pair & $32.4$ & $6.8$ & $-25.5$ & $-16.5$\\
+Portfolio & $33.1$ & $1.1$ & $-0.5$ & $-15.4$\\
+\bottomrule
+\end{tabular*}
+\tnote{All positions exit at the release-day close. Both columns within a period use the same signals and costs. The prior-close columns are infeasible benchmarks.}
+\end{table}
+
+In 2022--23, moving entry to the open reduced the portfolio Sharpe ratio from 1.03 to 0.04. In 2024--26, even the prior-close calculation showed a small loss. The two positions then had different problems. TLT moved in the predicted direction before entry and gave up ground afterward. The equity spread lost money over both measurement windows.
+
+\paragraph{Why the fade looked promising.}
+The TLT fade averaged a net gain of 62.6 bp across nine calibration trades. Four trades between May and October 2022 each earned more than 1\%. Only two TLT signals qualified in the test period, and both lost money. The equity pair accounted for the other seven test trades, losing 22.7 bp on average.
+
+On April 10, 2025, the model predicted a 0.43\% opening gain. TLT opened down 1.27\% and lost another 1.50\% during the session. Both rules went long TLT that day. Removing that release leaves average portfolio losses of 7.9 bp per follow trade and 10.5 bp per fade trade. We keep it in the reported results.
+
+\paperbreak
+\subsection{Alternative rules and statistical uncertainty}
+
+We tested the original premise more directly by restricting the fade to opening gaps closer to the 2022--23 forecast than to the rolling forecast. We held the rolling intercept fixed and substituted the older slope. Six dates qualified. The portfolio lost 15.3 bp per trade.
+
+\begin{table}[!ht]
+\caption{Sensitivity of the 2024--26 results to the trading assumptions}\label{tab:variants}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Rule & Change & Trades & Mean (bp) & Sharpe\\
+\midrule
+Follow & No costs & 8 & $-12.4$ & $-0.56$\\
+ & 5 bp per leg & 8 & $-19.9$ & $-0.84$\\
+ & Fixed 2022--23 slope & 8 & $-18.2$ & $-0.70$\\
+ & Forecast session return & 8 & $2.2$ & $0.09$\\
+ & Exit at next close & 8 & $-19.0$ & $-0.74$\\
+\midrule
+Fade & No costs & 9 & $-16.0$ & $-1.00$\\
+ & 5 bp per leg & 9 & $-20.4$ & $-1.21$\\
+ & Gap closer to old forecast & 6 & $-15.3$ & $-0.70$\\
+ & Exit at next close & 9 & $-2.4$ & $-0.11$\\
+\bottomrule
+\end{tabular*}
+\tnote{Each row changes one assumption. Next-close returns include intervening cash distributions. Session forecasts include the fitted intercept.}
+\end{table}
+
+Both baseline rules lost money before costs. Trading on the forecast of session returns instead yielded a small gain after costs. TLT won seven of eight trades under that variant, but the sign-flip test for the TLT position gave $p=0.24$. Selecting this variant from the alternatives would require a fresh test.
+
+We ran 20,000 sign-flip simulations of the two baseline rules, randomly assigning a sign to the gross portfolio return on each active date. The two-sided $p$-values were 0.42 for follow and 0.10 for fade. Under a normal approximation, a rule trading all 33 dates would need about $2.8s/\sqrt{33}$ in mean return for 80\% power at the 5\% level. Using observed session volatility $s$ gives roughly 30 bp for TLT and 20 bp for the pair. The actual rules traded less often, leaving considerable uncertainty about smaller effects.
+
+\paperbreak
+% 8--9. Implications for investors
+\section{When would the trade be worth revisiting?}
+
+
+If inflation remains high across several categories while employment holds up, an upside CPI surprise could make investors expect a longer period of restrictive policy. Short yields could rise and growth stocks could fall together again. For a portfolio carrying both equity and bond duration, that possibility matters even if prices adjust before the open.
+
+A weakening labor market changes the interpretation of a soft CPI release. Lower expected rates would support long bonds, while a weaker sales outlook could depress equities. A supply disruption could push inflation higher just as real activity slows. Both scenarios complicate the link between yields and growth stocks.
+
+The trailing daily \pair{} slope had the opposite sign from its 2022--23 value on 17 of the 33 test dates. Over the same period, TLT's opening sensitivity was smaller in absolute value on only eight dates. Updating the equity slope reduced the average follow loss on that position from 30.0 to 16.5 bp. A rolling window can help, but a few unusual observations can still change the sign of the trade.
+
+We would record Treasury futures and ETF bid and ask quotes from just before 8:30 a.m.\ through 9:35 a.m., alongside a timestamped survey consensus. A new test should specify the signal and processing delay in advance, then measure returns from the first executable quote after that delay. For the pair, both markets must be available. This design would show how quickly any forecast error disappears and what remains after crossing the spread.
+
+\section{Conclusion}
+
+CPI still moved the short end of the Treasury curve after 2023. The smaller equity estimates are consistent with a change in how stocks absorb rate news. Neither the rolling signal nor the opening forecast error identified dependable returns after entry. We would use CPI sensitivity to assess exposure going into a release and keep capital out of both trading rules.
+
+\paperbreak
+\section*{References and data}
+
+\refitem{Andersen, T. G., T. Bollerslev, F. X. Diebold and C. Vega (2003). \href{https://doi.org/10.1257/000282803321455151}{Micro effects of macro announcements: Real-time price discovery in foreign exchange}. \emph{American Economic Review} 93(1), 38--62.}
+
+\refitem{Bernanke, B. S. and K. N. Kuttner (2005). \href{https://doi.org/10.1111/j.1540-6261.2005.00760.x}{What explains the stock market's reaction to Federal Reserve policy?} \emph{Journal of Finance} 60(3), 1221--1257.}
+
+\refitem{Federal Open Market Committee (2024). \href{https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm}{FOMC statement, September 18}. Board of Governors of the Federal Reserve System.}
+
+\refitem{G\"urkaynak, R. S., B. Sack and E. T. Swanson (2005). \href{https://www.ijcb.org/journal/v1n1/do-actions-speak-louder-words-response-asset-prices-monetary-policy-actions-and}{Do actions speak louder than words? The response of asset prices to monetary policy actions and statements}. \emph{International Journal of Central Banking} 1(1), 55--93.}
+
+\refitem{Ihrig, J. and C. Waller (2024). \href{https://doi.org/10.17016/2380-7172.3455}{The Federal Reserve's responses to the post-Covid period of high inflation}. \emph{FEDS Notes}, February 14.}
+
+\refitem{Taylor, J. B. (1993). \href{https://doi.org/10.1016/0167-2231(93)90009-L}{Discretion versus policy rules in practice}. \emph{Carnegie-Rochester Conference Series on Public Policy} 39, 195--214.}
+
+\refitem{U.S. Bureau of Labor Statistics (2022). \href{https://www.bls.gov/news.release/archives/cpi_07132022.htm}{Consumer Price Index, June 2022}. July 13.}
+
+\subsection*{Data sources}
+
+\refitem{U.S. Bureau of Labor Statistics. \href{https://www.bls.gov/bls/news-release/cpi.htm}{CPI news release archive} and \href{https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm}{release changes following the appropriations lapse}. Federal Reserve Bank of Cleveland. \href{https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting}{Inflation Nowcasting}, archived monthly forecasts and first releases.}
+
+\refitem{Board of Governors of the Federal Reserve System. \href{https://fred.stlouisfed.org/series/DGS2}{Two-year Treasury constant maturity yield (DGS2)}, via FRED, Federal Reserve Bank of St.\ Louis. \href{https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm}{FOMC calendars} and \href{https://www.federalreserve.gov/faqs/economy_14400.htm}{longer-run inflation objective}.}
+
+\refitem{Yahoo Finance. Daily opening and closing prices and cash distributions for \href{https://finance.yahoo.com/quote/TLT/history/}{iShares 20+ Year Treasury Bond ETF (TLT)}, \href{https://finance.yahoo.com/quote/QQQ/history/}{Invesco QQQ} and \href{https://finance.yahoo.com/quote/SPY/history/}{SPDR S\&P 500 ETF Trust (SPY)}.}
+
+\end{document}
